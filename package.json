@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/index.ts",
     "test": "tsc && npm run lint",
-    "lint": "oxlint . --ignore-path .gitignore && oxfmt --check .",
+    "lint": "oxlint . && oxfmt --check .",
     "format": "oxfmt --write ."
   },
   "dependencies": {
