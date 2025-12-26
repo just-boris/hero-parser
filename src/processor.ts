@@ -24,8 +24,11 @@ export function process(post: ThreadPost, from: { threadId: number; boardId: str
   const emDashesFound = charCount(post.comment, /[-\u2010\u2015\u2212\u2043]\s/g) > 3;
   const keywordsFound = !!textContent.match(/\bанекдот\b/);
   if (emDashesFound || keywordsFound) {
-    console.log(truncateText(textContent));
-    console.log({ emDashesFound, keywordsFound });
-    console.log(`https://2ch.org/${from.boardId}/res/${from.threadId}.html#${post.num}`);
+    return {
+      preview: truncateText(textContent),
+      matches: { emDashesFound, keywordsFound },
+      link: `https://2ch.org/${from.boardId}/res/${from.threadId}.html#${post.num}`,
+    };
   }
+  return;
 }

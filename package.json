@@ -12,6 +12,7 @@
   "dependencies": {
     "@types/node": "^25.0.3",
     "he": "^1.2.0",
+    "ora": "^9.0.0",
     "striptags": "^3.2.0",
     "typescript": "^5.9.3"
   },

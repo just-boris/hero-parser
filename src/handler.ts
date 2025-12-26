@@ -1,5 +1,6 @@
 import { fetchThreadPosts, fetchThreads } from "./api.ts";
 import { boardId, storeExpirationTime } from "./config.ts";
+import * as logger from "./logger.ts";
 import { process } from "./processor.ts";
 import { readState, saveState, type ThreadStateMap } from "./state-store.ts";
 
@@ -19,13 +20,13 @@ function pruneOldThreads(threadStates: ThreadStateMap, now: number) {
 
 export async function handler() {
   const threadStates = await readState();
+  logger.start("Loading threads...");
   const threads = await fetchThreads(boardId);
 
   // this API uses second-based timestamps
   const now = Date.now() / 1000;
-  let didUpdate = false;
 
-  for (const thread of threads.threads) {
+  for (const [index, thread] of threads.threads.entries()) {
     const previousState = threadStates[thread.num];
     const lastProcessedTimestamp = previousState?.lastProcessedTimestamp ?? 0;
     const newLast = thread.lasthit;
@@ -35,9 +36,17 @@ export async function handler() {
     }
 
     const posts = await fetchThreadPosts(boardId, thread.num);
-    posts
+    logger.update(`Loading threads ${index + 1}/${threads.threads.length}...`);
+    const processed = posts
       .filter((post) => post.timestamp > lastProcessedTimestamp)
-      .forEach((post) => process(post, { boardId, threadId: thread.num }));
+      .map((post) => process(post, { boardId, threadId: thread.num }))
+      .filter((post) => !!post);
+
+    for (const post of processed) {
+      logger.log(post.preview);
+      logger.log(post.matches);
+      logger.log(post.link);
+    }
 
     const nextState = { lastProcessedTimestamp: newLast };
     if (
@@ -45,12 +54,9 @@ export async function handler() {
       previousState.lastProcessedTimestamp !== nextState.lastProcessedTimestamp
     ) {
       threadStates[thread.num] = nextState;
-      didUpdate = true;
-    }
-    if (didUpdate) {
       pruneOldThreads(threadStates, now);
       await saveState(threadStates);
-      didUpdate = false;
     }
   }
+  logger.succeed("Done");
 }
