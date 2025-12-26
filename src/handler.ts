@@ -33,6 +33,7 @@ export async function handler() {
     if (newLast <= lastProcessedTimestamp) {
       continue;
     }
+    console.log(`Processing new content in the thread ${thread.num}`);
 
     const posts = await fetchThreadPosts(board, thread.num);
     posts

@@ -4,14 +4,19 @@
   "description": "",
   "type": "module",
   "scripts": {
+    "start": "node src/index.ts",
+    "test": "tsc && npm run lint",
     "lint": "oxlint . --ignore-path .gitignore && oxfmt --check .",
     "format": "oxfmt --write ."
   },
   "dependencies": {
     "@types/node": "^25.0.3",
+    "he": "^1.2.0",
+    "striptags": "^3.2.0",
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@types/he": "^1.2.3",
     "oxfmt": "^0.20.0",
     "oxlint": "^1.35.0"
   }
